@@ -1,6 +1,6 @@
 # Contrat d'interface du NPU
 
-> **Statut : v0.9, 19 novembre 2026.** Décrit l'IP `npu_axi` 2.0 telle qu'elle tourne sur la ZedBoard. Se fige en v1.0 quand le réseau MNIST complet tournera sur la carte. Ensuite, tout changement donne une nouvelle version et une ligne dans l'historique, en bas.
+> **Statut : v1.0, 23 novembre 2026.** Décrit l'IP `npu_axi` 2.0 telle qu'elle tourne sur la ZedBoard, où elle calcule le réseau MNIST complet au bit près (§7). Figé : tout changement donne une nouvelle version et une ligne dans l'historique, en bas.
 >
 > Provenance : rédigé par le parcours d'apprentissage (agent), à la demande de l'auteur du dépôt, d'après le RTL (`rtl/axi/`, `rtl/moteur/`), le block design (`hw/bd/system.tcl`) et les mesures sur la carte.
 
@@ -234,6 +234,18 @@ lire     0x4000_002C  × 10                # les 10 logits int8, étendus sur 32
 
 Durée attendue sans bulle, de START à DONE compris (R8) : couche 1 = 64 × 786 + 512 + 1 = 50 817 cycles ; couche 2 = 32 × 514 + 256 + 1 = 16 705 ; couche 3 = 4 257 ; couche 4 = 1 105 ; couche 5 = 143. Soit 73 027 cycles par image, 2,19 ms à 33,33 MHz, hors écritures de registres.
 
+**Mesuré sur la carte le 19 novembre 2026** (`sw/npu_mnist`, pilote `npu.c`, `-O2`, moyenne sur les 256 images de test d'AIfES) :
+
+| | Par image | |
+|---|---|---|
+| Logits identiques à AIfES au bit près | 256 / 256 | |
+| Bonnes réponses | 252 / 256 | les mêmes pour AIfES et le NPU |
+| AIfES sur le Cortex-A9 (667 MHz) | 5 065 µs | référence |
+| NPU vu de l'ARM | 3 271 µs | × 1,5 |
+| Calcul du NPU (somme des DUREE) | 73 041 cycles, 2 191 µs | × 2,3 ; 14 bulles en couche 1 |
+
+L'écart de 1 080 µs entre le NPU vu de l'ARM et son calcul se partage entre les quelque 870 accès AXI4-Lite par image (784 écritures d'ACT_DATA, les descripteurs, 10 lectures de logits), le vidage du cache sur les poids de la couche 1 et la quantification des pixels.
+
 ## 8. Hors contrat (v1)
 
 - **Pas de flux de commandes** : le descripteur passe par les registres, couche par couche.
@@ -250,3 +262,4 @@ Durée attendue sans bulle, de START à DONE compris (R8) : couche 1 = 64 × 786
 |---|---|---|
 | 0 | 2026-10-04 | Squelette du document |
 | 0.9 | 2026-11-19 | L'IP `npu_axi` 2.0 sur la carte : système, registres, modes du flux, tampons, bus, rangement en mémoire, exemple du réseau MNIST. Rédigé par le parcours à la demande de l'auteur. |
+| 1.0 | 2026-11-23 | Le réseau MNIST complet sur la carte : 256 images sur 256 aux logits identiques à AIfES, temps mesurés (§7). Contrat figé. |
