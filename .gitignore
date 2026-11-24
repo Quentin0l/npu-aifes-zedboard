@@ -36,6 +36,9 @@ sw/*/*
 sw/*/src/*
 !sw/*/src/*.c
 !sw/*/src/*.h
+!sw/*/src/UserConfig.cmake
+# Généré par tb/reseau/exporter_c.py (1,7 Mo) : build_sw.py le refait
+sw/npu_mnist/src/npu_reseau.h
 
 
 
