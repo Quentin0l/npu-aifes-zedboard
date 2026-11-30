@@ -1,6 +1,5 @@
 """extraire.py : régénère les données du test du réseau réel (tb/test_reseau.py).
 
-Provenance : ajouté le 2026-11-13 par le parcours.
 
 Usage : python3 tb/reseau/extraire.py CHEMIN/aifes_q7_weights.h [CHEMIN/mnist.npz] [NB]
   - mnist_q7_params.bin : la mémoire de paramètres d'AIfES, octet pour octet ;

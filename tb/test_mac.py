@@ -1,8 +1,7 @@
-# test_mac.py : banc de test cocotb du MAC (exercice 0001).
-# Provenance : exercice 0001 du parcours : pilotes et tests résolus fournis, TODO écrits par l'auteur du dépôt.
+# test_mac.py : banc de test cocotb du MAC.
 #
 # Un banc cocotb est un fichier Python. Chaque fonction marquée @cocotb.test est
-# un test : cocotb démarre la simulation, lui passe `dut` (ton module), et le test
+# un test : cocotb démarre la simulation, lui passe `dut` (le module), et le test
 # pilote les broches pendant que Verilator simule le matériel.
 #
 #   dut.a_i.value = -3              écrire sur une entrée
@@ -106,12 +105,11 @@ async def test_maintien_puis_clear(dut):
 
 
 # ---------------------------------------------------------------------------
-# À toi. Pour activer un test : enlève « skip=True », puis écris son corps.
-# Chaque test doit passer sur TON mac.sv ET faire échouer au moins un mutant.
+# Tests complémentaires.
 # ---------------------------------------------------------------------------
-@cocotb.test#(skip=True)
+@cocotb.test
 async def test_negatifs(dut):
-    """TODO 2 : un produit scalaire avec des opérandes négatifs.
+    """Un produit scalaire avec des opérandes négatifs.
 
     Les trois tests résolus n'utilisent que des nombres positifs. Choisis des
     valeurs dont certains produits sont négatifs, compare à dot_ref().
@@ -123,9 +121,9 @@ async def test_negatifs(dut):
     assert acc == dot_ref(a, b), f"acc_o = {acc}, attendu {dot_ref(a, b)}"
 
 
-@cocotb.test#(skip=True)
+@cocotb.test
 async def test_pire_cas(dut):
-    """TODO 3 : le pire cas de la leçon, n = 784 produits (-128) x (-128).
+    """Le pire cas, n = 784 produits (-128) x (-128).
 
     Calcule d'abord à la main la valeur attendue. Construis les listes avec
     [-128] * 784.
@@ -137,9 +135,9 @@ async def test_pire_cas(dut):
     acc = await lire_acc(dut)
     assert acc == 12845056
 
-@cocotb.test#(skip=True)
+@cocotb.test
 async def test_clear_prioritaire(dut):
-    """TODO 4 : S2 dit que clear_i l'emporte sur valid_i.
+    """S2 dit que clear_i l'emporte sur valid_i.
 
     Accumule une valeur non nulle, puis présente clear_i = 1 ET valid_i = 1
     pendant le même cycle. Qu'attend la spécification ?

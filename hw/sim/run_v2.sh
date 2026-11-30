@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Provenance : leçon 6 du parcours « NPU sur ZedBoard » (fourni).
 # Simule l'IP npu_axi 2.0 (enveloppe, registres, aiguillage, moteur) avec xsim.
 # Usage : hw/sim/run_v2.sh   (Vivado dans le PATH : source .../Vivado/settings64.sh)
 set -e

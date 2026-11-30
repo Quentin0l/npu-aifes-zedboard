@@ -8,21 +8,12 @@ tb/results.xml
 *.vcd
 *.fst
 
-# Binaires produits par les check.sh
-compiler/lexer/lex
-compiler/lexer/got.txt
-ref/test_gemm
-ref/test_gemm.dSYM/
 *.o
 
 # macOS
 .DS_Store
 
-# OpenCL
-opencl/build/
-opencl/build.log
-
-#vivado
+# Vivado
 hw/build
 hw/sim/build
 
@@ -39,9 +30,6 @@ sw/*/src/*
 !sw/*/src/UserConfig.cmake
 # Généré par tb/reseau/exporter_c.py (1,7 Mo) : build_sw.py le refait
 sw/npu_mnist/src/npu_reseau.h
-
-
-
 
 vivado*.jou
 vivado*.log

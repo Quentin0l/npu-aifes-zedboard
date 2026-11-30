@@ -1,14 +1,8 @@
 `timescale 1ns / 1ps
-// Provenance : exercice 0006 du parcours (câblage fourni).
-// Modifié le 2026-11-13 pour le réseau réel 784 -> 512 -> 256 -> 128 -> 64 -> 10 :
-// tampon d'activations de 2 x 1 024 octets, 1 024 biais, et des poids en flux
-// (file weight_fifo) pour la couche 1, qui ne tient pas dans les BRAM.
-// Modifié le 2026-11-23 (leçon 8, 100 MHz) : requant pipeliné (horloge, latence_g = 6
-// du séquenceur), et un second port de lecture des activations pour l'ARM.
 
 // =============================================================================
 // layer_engine.sv : une couche dense complète, d'int8 à int8, sans le banc.
-// Fourni : c'est le câblage. Le cerveau, c'est ton layer_seq.sv.
+// C'est le câblage ; le contrôle est dans layer_seq.sv.
 //
 //   tampon d'activations --x_s--> moteur de passe (0004) --acc_s--> mux P:1
 //          ^                                                          |
@@ -29,7 +23,7 @@
 //
 //   Les deux petites mémoires sont des lut_ram, lues en asynchrone : x arrive
 //   au moteur dans le cycle même où le séquenceur donne son adresse. Avec une
-//   BRAM, il faudrait un étage de retard de plus sur valid (règle de la leçon 4).
+//   BRAM, il faudrait un étage de retard de plus sur valid.
 // =============================================================================
 
 module layer_engine #(
@@ -111,7 +105,7 @@ module layer_engine #(
     logic [act_addr_width_g-1:0]  act_raddr_s;
 
     // -------------------------------------------------------------------------
-    // Le cerveau : ton séquenceur.
+    // Le contrôle : le séquenceur.
     // -------------------------------------------------------------------------
     layer_seq #(
         .nb_mac_g         (nb_mac_g),
@@ -147,7 +141,7 @@ module layer_engine #(
     );
 
     // -------------------------------------------------------------------------
-    // Le calcul : ton moteur de passe de l'exercice 0004, tel quel.
+    // Le calcul : le moteur de passe.
     // -------------------------------------------------------------------------
     pass_engine #(
         .nb_mac_g   (nb_mac_g),
@@ -186,8 +180,8 @@ module layer_engine #(
     );
 
     // -------------------------------------------------------------------------
-    // Le vidage : un accumulateur à la fois, choisi par sel_s, vers ta
-    // requantification de l'exercice 0005, avec son biais.
+    // Le vidage : un accumulateur à la fois, choisi par sel_s, vers la
+    // requantification (pipelinée), avec son biais.
     // -------------------------------------------------------------------------
     assign acc_sel_s = acc_s[32*sel_s +: 32];
 

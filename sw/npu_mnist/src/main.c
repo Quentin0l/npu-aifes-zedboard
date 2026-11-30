@@ -1,5 +1,4 @@
 /* main.c : MNIST sur la ZedBoard, par AIfES sur l'ARM et par le NPU dans la PL.
- * Provenance : leçon 7 du parcours « NPU sur ZedBoard » (fourni).
  *
  * Pour chacune des 256 images de mnist_test_data.h (celles de l'application AIfES
  * du 6 novembre) : AIfES calcule ses 10 logits int8 sur le Cortex-A9, le NPU calcule
@@ -8,7 +7,7 @@
  *
  * AIfES (licence AGPL-3.0) n'est pas copié dans le dépôt : ses sources et
  * aifes_q7_fnn.h, aifes_q7_weights.h, mnist_test_data.h restent dans
- * ~/Documents/Vitis/app_component/src (voir UserConfig.cmake, leçon 7).
+ * ~/Documents/Vitis/app_component/src (voir UserConfig.cmake).
  */
 #include <stdio.h>
 #include "npu.h"

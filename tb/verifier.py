@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Vérificateur des bancs cocotb du dépôt : tests, puis mutants (fourni par le parcours).
+"""Vérificateur des bancs cocotb du dépôt : tests, puis mutants.
 
 Pour chaque suite demandée (cf. SUITES ci-dessous) :
   1. lance ses tests cocotb sur le RTL du dépôt, un ✅ / ❌ / ⏸ par test ;
@@ -9,8 +9,7 @@ Pour chaque suite demandée (cf. SUITES ci-dessous) :
 
 Usage (c'est ce que fait ./check.sh) :
     python3 verifier.py                 # toutes les suites
-    python3 verifier.py v1              # le NPU v1, le moteur (v2 : le tableau)
-    python3 verifier.py couche tableau  # seulement celles-là
+    python3 verifier.py couche requant  # seulement celles-là
     WAVES=1 python3 verifier.py couche  # + chronogramme dump.vcd dans tb/
 
 Code de sortie : 0 si tout passe et que tous les mutants sont tués ; 1 si un
@@ -35,9 +34,8 @@ BUILD = TB / "sim_build"
 # Une suite = un module de tête, son fichier de tests, ses sources, ses paramètres,
 # et éventuellement des mutants qui remplacent l'un de ses fichiers.
 MOTEUR = "rtl/moteur/"
-TABLEAU = "rtl/tableau/"
 SUITES = {
-    # NPU v1 : le moteur matrice-vecteur, vérifié brique par brique (leçons 1 à 6).
+    # Le moteur matrice-vecteur, vérifié brique par brique.
     "mac": dict(
         top="mac", tests="test_mac",
         sources=[MOTEUR + "mac.sv"],
@@ -73,29 +71,11 @@ SUITES = {
                                       "requant.sv", "lut_ram.sv", "weight_fifo.sv", "layer_seq.sv",
                                       "layer_engine.sv")],
     ),
-    # NPU v2 : le tableau systolique 8 × 8 (leçon 8).
-    "skew": dict(
-        top="skew", tests="test_skew",
-        sources=[TABLEAU + "skew.sv"],
-        params="-Gn_g=8",
-    ),
-    "tableau": dict(
-        top="systolic_array", tests="test_systolic_array",
-        sources=[TABLEAU + "pe.sv", TABLEAU + "systolic_array.sv"],
-        params="-Gn_g=8",
-        mutants=(TABLEAU + "pe.sv", "tb/mutants/pe/mutant_*.sv"),
-    ),
-    "tuile": dict(
-        top="systolic_tile", tests="test_systolic_tile",
-        sources=[TABLEAU + f for f in ("pe.sv", "systolic_array.sv", "skew.sv", "systolic_tile.sv")],
-        params="-Gn_g=8",
-    ),
 }
 
-# Des groupes, pour lancer une version du NPU d'un coup : ./check.sh v1
+# Un groupe : ./check.sh moteur (ou sans argument : toutes les suites)
 GROUPES = {
-    "v1": ["mac", "rangee", "passe", "requant", "couche", "reseau"],
-    "v2": ["skew", "tableau", "tuile"],
+    "moteur": ["mac", "rangee", "passe", "requant", "couche", "reseau"],
 }
 
 
@@ -204,7 +184,7 @@ def verifier(nom, suite):
 
     icones = {"pass": "✅", "fail": "❌", "skip": "⏸ "}
     for t, statut in tests:
-        suffixe = "  (pas encore écrit : skip=True)" if statut == "skip" else ""
+        suffixe = "  (désactivé : skip=True)" if statut == "skip" else ""
         print(f"  {icones[statut]} {t}{suffixe}")
         if statut == "fail":
             for ligne in lignes_d_echec(log, t):

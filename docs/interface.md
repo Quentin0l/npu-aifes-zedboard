@@ -1,12 +1,10 @@
 # Contrat d'interface du NPU
 
 > **Statut : v1.1, 30 novembre 2026.** Décrit l'IP `npu_axi` 2.0 telle qu'elle tourne sur la ZedBoard, à 100 MHz, où elle calcule le réseau MNIST complet au bit près (§7). Figé : tout changement donne une nouvelle version et une ligne dans l'historique, en bas.
->
-> Provenance : rédigé par le parcours d'apprentissage (agent), à la demande de l'auteur du dépôt, d'après le RTL (`rtl/axi/`, `rtl/moteur/`), le block design (`hw/bd/system.tcl`) et les mesures sur la carte.
 
-Ce document est le contrat entre les implémentations qui ne doivent jamais diverger : le RTL (`rtl/`), le runtime du Cortex-A9 (`sw/`), et plus tard le compilateur (`compiler/`) et le simulateur doré (`sim/`). Chacune se construit à partir de lui seul.
+Ce document est le contrat entre les implémentations qui ne doivent jamais diverger : le RTL (`rtl/`), le pilote du Cortex-A9 (`sw/`) et les modèles de référence des bancs (`tb/`). Chacune se construit à partir de lui seul.
 
-Il décrit le NPU v1, le moteur de `rtl/moteur/`, derrière l'enveloppe `rtl/axi/npu_axi.v`. Le tableau v2 (`rtl/tableau/`) devra pouvoir se brancher derrière les mêmes interfaces.
+Il décrit le NPU, le moteur de `rtl/moteur/` (appelé « NPU v1 » dans le code), derrière l'enveloppe `rtl/axi/npu_axi.v`.
 
 **Le test d'un bon contrat.** Deux personnes qui ne se parlent pas l'implémentent chacune de leur côté. Leurs octets sont identiques, au bit près.
 
@@ -158,7 +156,7 @@ Les couches s'exécutent strictement l'une après l'autre. Seul recouvrement : e
 
 - **P = 8 MAC.** Un mot de poids fait donc 8 octets.
 - **Les adresses comptent des mots** dans le tampon de poids (W_ADDR, W_BASE), des octets dans le tampon d'activations (ACT_ADDR, IN_BASE, OUT_BASE) et des biais dans le tampon de biais (BIAS_ADDR, BIAS_BASE).
-- **Les sommes partielles ne quittent jamais les accumulateurs.** Une passe calcule 8 sorties complètes, sur toutes les entrées, puis les vide. Le compilateur ne peut donc émettre que des nids de boucles où la réduction sur les entrées est la plus interne.
+- **Les sommes partielles ne quittent jamais les accumulateurs.** Une passe calcule 8 sorties complètes, sur toutes les entrées, puis les vide. Un programme du NPU ne peut donc être qu'un nid de boucles où la réduction sur les entrées est la plus interne.
 - **Le NPU sort des int8 requantifiés, ReLU comprise.** C'est lui qui requantifie (`rtl/moteur/requant.sv`), en arithmétique signée exacte, dans un pipeline de 6 étages (une sortie par cycle, 6 cycles de latence) :
   - Q1. v = acc + b′, où b′ est le biais corrigé.
   - Q2. p = v × M0.
@@ -262,6 +260,6 @@ L'écart entre le NPU vu de l'ARM et son calcul vient des quelque 870 accès AXI
 | Version | Date | Changement |
 |---|---|---|
 | 0 | 2026-10-04 | Squelette du document |
-| 0.9 | 2026-11-19 | L'IP `npu_axi` 2.0 sur la carte : système, registres, modes du flux, tampons, bus, rangement en mémoire, exemple du réseau MNIST. Rédigé par le parcours à la demande de l'auteur. |
+| 0.9 | 2026-11-19 | L'IP `npu_axi` 2.0 sur la carte : système, registres, modes du flux, tampons, bus, rangement en mémoire, exemple du réseau MNIST. |
 | 1.0 | 2026-11-23 | Le réseau MNIST complet sur la carte : 256 images sur 256 aux logits identiques à AIfES, temps mesurés (§7). Contrat figé. |
 | 1.1 | 2026-11-30 | La PL à 100 MHz : requantification pipelinée en 6 étages, état FLUSH, MAC dans les DSP. R8 : DUREE = T·(n + 2) + m + 7 (au lieu de + 1). Bus et durées à 100 MHz (§1, §5, §7), mesures de la carte (§7), timing (§8). Registres et VERSION inchangés. |

@@ -1,9 +1,7 @@
 `timescale 1ns / 1ps
-// Provenance : exercice 0004 du parcours (spécification fournie, TODO écrits par l'auteur du dépôt).
-// Modifié le 2026-11-13 : E6, les poids peuvent arriver en flux (couche 1 du réseau réel).
 
 // =============================================================================
-// pass_engine.sv : ta rangée de MAC, nourrie par son tampon de poids.
+// pass_engine.sv : la rangée de MAC, nourrie par son tampon de poids.
 // Une passe calcule nb_mac_g sorties. À chaque cycle, une entrée x arrive, et le
 // mot suivant du tampon donne le poids de chaque MAC pour cette entrée.
 //
@@ -23,7 +21,7 @@
 //       ws_data_i, présenté dans le même cycle que x_i et valid_i, au lieu du
 //       tampon. Il prend le même cycle de retard (E5). stream_i reste stable
 //       pendant toute une passe.
-//   La rangée est ton mac_row.sv de l'exercice 0003, réutilisé tel quel.
+//   La rangée est une instance de mac_row.sv.
 // =============================================================================
 
 module pass_engine #(
@@ -50,7 +48,7 @@ module pass_engine #(
     output logic [nb_mac_g*acc_width_g-1:0] acc_o
 );
 
-    // Signaux internes, déjà déclarés pour toi.
+    // Signaux internes.
     logic [addr_width_g-1:0] raddr_s;    // compteur d'adresse de lecture
     logic [nb_mac_g*8-1:0]   rdata_s;    // mot lu dans le tampon, un cycle plus tard
     logic signed [7:0]       x_d_s;      // x_i retardé d'un cycle
@@ -59,18 +57,6 @@ module pass_engine #(
     logic [nb_mac_g*8-1:0]   ws_d_s;     // ws_data_i retardé d'un cycle (E6)
     logic                    stream_d_s; // stream_i retardé d'un cycle (E6)
     logic [nb_mac_g*8-1:0]   w_row_s;    // le mot de poids que reçoit la rangée
-
-    // -------------------------------------------------------------------------
-    // TODO 1a : le compteur d'adresse raddr_s, dans un processus seq_0
-    //           (reset asynchrone actif bas), selon E2, E3 et E4.
-    // TODO 1b : les trois registres de retard x_d_s, valid_d_s, clear_d_s,
-    //           dans un processus seq_1 (E5).
-    // TODO 1c : instancie weight_buffer (lecture à raddr_s, sortie sur rdata_s)
-    //           et ta mac_row (qui reçoit les signaux RETARDÉS et rdata_s),
-    //           avec une instanciation par nom.
-    //           Supprime la ligne « assign acc_o = '0; » ci-dessous.
-    // (Les TODO 2 à 4 sont les tests, dans test_pass_engine.py.)
-    // -------------------------------------------------------------------------
 
     always_ff @(posedge clock_i or negedge resetb_i) begin: seq_0
         if(resetb_i == 1'b0)

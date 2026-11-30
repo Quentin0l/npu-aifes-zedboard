@@ -1,5 +1,4 @@
-# test_pass_engine.py : banc de test cocotb du moteur de passe (exercice 0004).
-# Provenance : exercice 0004 du parcours : pilotes et test résolu fournis, TODO écrits par l'auteur du dépôt.
+# test_pass_engine.py : banc de test cocotb du moteur de passe.
 #
 # Nouveauté : les poids ne viennent plus du banc à chaque cycle. On les CHARGE
 # d'abord dans le tampon (comme le fera l'ARM), puis une passe n'envoie plus
@@ -15,7 +14,7 @@ ACC_BITS = 32  # doit valoir acc_width_g
 
 
 # ---------------------------------------------------------------------------
-# Modèle de référence et empaquetage (comme à l'exercice 0003).
+# Modèle de référence et empaquetage (comme pour la rangée).
 # ---------------------------------------------------------------------------
 def gemv_ref(W, x):
     return [sum(w * v for w, v in zip(ligne, x)) for ligne in W]
@@ -40,7 +39,7 @@ def tuile_en_mots(W):
     """Une tuile de P lignes (une par MAC) et n colonnes -> n mots du tampon.
 
     Le mot j contient la COLONNE j : W[0][j] dans l'octet 0, W[1][j] dans
-    l'octet 1, etc. C'est le rangement de la leçon 4 : un mot par cycle de calcul.
+    l'octet 1, etc. Un mot par cycle de calcul.
     """
     n = len(W[0])
     return [empaqueter([ligne[j] for ligne in W]) for j in range(n)]
@@ -92,7 +91,7 @@ async def entrees(dut, x):
 
 
 async def lire_sorties(dut):
-    """Un front de plus qu'à l'exercice 0003 : l'étage de retard (E5) doit se vider."""
+    """Un front de plus que pour la rangée : l'étage de retard (E5) doit se vider."""
     await RisingEdge(dut.clock_i)
     await Timer(1, "ns")
     return depaqueter(dut.acc_o.value.to_unsigned(), nb_mac(dut))
@@ -116,11 +115,11 @@ async def test_une_passe(dut):
 
 
 # ---------------------------------------------------------------------------
-# À toi. Enlève « skip=True », écris le corps, lance ./check.sh.
+# Tests complémentaires.
 # ---------------------------------------------------------------------------
-@cocotb.test#(skip=True)
+@cocotb.test
 async def test_deuxieme_tuile(dut):
-    """TODO 2 : une couche de 2 x P sorties, rangée en deux tuiles dans le tampon.
+    """Une couche de 2 x P sorties, rangée en deux tuiles dans le tampon.
 
     La tuile 1 (les P premières lignes de W) à l'adresse 0, la tuile 2 juste
     après, à l'adresse n. Puis une passe par tuile, chacune à sa base, avec le
@@ -150,9 +149,9 @@ async def test_deuxieme_tuile(dut):
 
 
 
-@cocotb.test#(skip=True)
+@cocotb.test
 async def test_bulles(dut):
-    """TODO 3 : des cycles sans donnée au milieu d'une passe (E4).
+    """Des cycles sans donnée au milieu d'une passe (E4).
 
     Les poids sont en mémoire : pour couper la passe en deux, il suffit de
     couper x. Entre les deux moitiés, 3 cycles avec valid_i = 0 et n'importe
@@ -186,9 +185,9 @@ async def test_bulles(dut):
 
 
 
-@cocotb.test#(skip=True)
+@cocotb.test
 async def test_premiere_couche(dut):
-    """TODO 4 : une passe de 512 entrées, comme la première couche de ton MLP.
+    """Une passe de 512 entrées, comme une couche du MLP.
 
     Même structure que test_une_passe, avec n = 512.
     """

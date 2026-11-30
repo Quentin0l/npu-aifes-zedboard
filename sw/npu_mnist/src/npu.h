@@ -1,5 +1,4 @@
 /* npu.h : le pilote du NPU v2, vu du Cortex-A9 (bare-metal).
- * Provenance : leçon 7 du parcours « NPU sur ZedBoard » (fourni).
  * La référence est le contrat : docs/interface.md (registres §2, flux §3, exemple §7).
  */
 #ifndef NPU_H

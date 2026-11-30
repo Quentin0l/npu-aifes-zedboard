@@ -1,9 +1,8 @@
-# test_layer.py : banc de test cocotb d'une couche complète (exercice 0006).
-# Provenance : exercice 0006 du parcours : pilotes et test résolu fournis, TODO 2 et 3 écrits par l'auteur du dépôt, TODO 4 par le parcours.
+# test_layer.py : banc de test cocotb d'une couche complète.
 #
 # Nouveauté : le banc ne pilote plus les passes. Il charge les mémoires, pose le
 # descripteur de la couche, envoie start_i, puis attend done_o. Tout le reste,
-# cycle après cycle, c'est ton séquenceur qui le fait.
+# cycle après cycle, c'est le séquenceur qui le fait.
 
 import math
 import random
@@ -27,7 +26,7 @@ ZONE_A, ZONE_B = 0, 1024  # les deux zones du tampon d'activations (2 x 1 024 oc
 class Couche:
     """Une couche dense, ses constantes, et sa place dans les mémoires du NPU."""
     W: list          # m lignes de n poids int8
-    b: list          # m biais corrigés int32 (le b' de la leçon 5)
+    b: list          # m biais corrigés int32 (b' = b − z_entrée · ΣW)
     M: float         # le multiplicateur RÉEL ; executer() en tire les entiers m0 et n
     zp: int          # point zéro de la sortie
     relu: bool
@@ -50,7 +49,7 @@ class Couche:
         return couche_ref(self.W, self.b, x, self.M, self.zp, self.relu)
 
 
-LATENCE = 6   # étages de requant.sv : la durée du FLUSH (leçon 8)
+LATENCE = 6   # étages de requant.sv : la durée du FLUSH
 
 
 def duree(c, P):
@@ -148,7 +147,7 @@ async def executer(dut, c):
     cycles = 0
     await Timer(1, "ns")
     while dut.done_o.value == 0:
-        assert cycles < limite, f"done_o n'est jamais monté en {limite} cycles : ta FSM est bloquée"
+        assert cycles < limite, f"done_o n'est jamais monté en {limite} cycles : la FSM est bloquée"
         await RisingEdge(dut.clock_i)
         await Timer(1, "ns")
         cycles += 1
@@ -167,7 +166,7 @@ async def test_une_passe(dut):
     P = nb_mac(dut)
     W, b = couche_aleatoire(16, P)
     # Sans ReLU : son plancher rendrait égales la moitié des sorties, justes ou
-    # fausses. Même piège que zp = 0 à l'exercice 0005.
+    # fausses.
     c = Couche(W, b, M=echelle_type(16), zp=-3, relu=False,
                w_base=0, bias_base=0, in_base=ZONE_A, out_base=ZONE_B)
     x = [random.randint(-128, 127) for _ in range(c.n)]
@@ -183,11 +182,11 @@ async def test_une_passe(dut):
 
 
 # ---------------------------------------------------------------------------
-# À toi. Enlève « skip=True », écris le corps, lance ./check.sh.
+# Tests complémentaires.
 # ---------------------------------------------------------------------------
-@cocotb.test#(skip=True)
+@cocotb.test
 async def test_plusieurs_passes(dut):
-    """TODO 2 : une couche de 3 x P sorties, donc trois passes.
+    """Une couche de 3 x P sorties, donc trois passes.
 
     Même structure que test_une_passe, avec m = 3 * P. Chaque passe doit lire
     SA tuile : la tuile t commence à l'adresse w_base + t·n du tampon de poids.
@@ -211,9 +210,9 @@ async def test_plusieurs_passes(dut):
     
 
 
-@cocotb.test#(skip=True)
+@cocotb.test
 async def test_derniere_passe_partielle(dut):
-    """TODO 3 : m = P + 2 sorties. Avec P = 8, c'est ta dernière couche : 10 sorties.
+    """M = P + 2 sorties. Avec P = 8, c'est la dernière couche du MLP : 10 sorties.
 
     Deux passes, la seconde avec 2 sorties utiles seulement. Vérifie les m
     sorties et la durée. Vérifie aussi que l'octet qui suit la zone de sortie
@@ -238,13 +237,13 @@ async def test_derniere_passe_partielle(dut):
         
         
 
-@cocotb.test#(skip=True)
+@cocotb.test
 async def test_mlp_complet(dut):
-    """TODO 4 : ton MLP 512 -> 256 -> 128 -> 64 -> 10, couche après couche.
+    """Le MLP 512 -> 256 -> 128 -> 64 -> 10, couche après couche.
 
     - Les poids des couches se suivent dans le tampon de poids, sans trou : la
       couche suivante commence juste après le dernier mot de la précédente.
-      Combien de mots occupe une couche ? Relis la leçon 4.
+      Combien de mots occupe une couche ?
     - Les biais aussi se suivent : un par sortie.
     - Les zones alternent : la couche 1 lit ZONE_A et écrit ZONE_B, la couche 2
       lit ZONE_B et écrit ZONE_A, et ainsi de suite.
@@ -258,7 +257,7 @@ async def test_mlp_complet(dut):
     tailles = [512, 256, 128, 64, 10]
 
     # 1. Ranger les 4 couches en mémoire, l'une après l'autre (c'est le travail
-    #    que fera un jour ton compilateur).
+    #    que ferait un compilateur).
     couches = []
     w_base, bias_base = 0, 0
     for l in range(4):

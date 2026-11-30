@@ -1,9 +1,5 @@
-# test_requant.py : banc de test cocotb de l'unité de requantification (exercice 0005).
-# Provenance : exercice 0005 du parcours : pilotes et test résolu fournis, TODO écrits par l'auteur du dépôt.
+# test_requant.py : banc de test cocotb de l'unité de requantification.
 #
-# Modifié le 2026-11-23 (leçon 8, 100 MHz) : le module est pipeliné, en LATENCE
-# étages. On pose les entrées sur un front descendant, on attend LATENCE fronts
-# montants, on lit la sortie. Nouveau test : une entrée par cycle.
 
 import random
 
@@ -90,13 +86,11 @@ async def test_biais_et_point_zero(dut):
 
 
 # ---------------------------------------------------------------------------
-# À toi. Enlève « skip=True », écris le corps, lance ./check.sh.
-# Utilise le pilote requantifier(dut, acc, bias, M, zp, relu), qui te rend
-# (valeur obtenue, valeur attendue).
+# Tests complémentaires.
 # ---------------------------------------------------------------------------
-@cocotb.test#(skip=True)
+@cocotb.test
 async def test_negatifs(dut):
-    """TODO 2 : des sommes négatives (acc_i + bias_i < 0), sans saturation.
+    """Des sommes négatives (acc_i + bias_i < 0), sans saturation.
 
     Par exemple acc = -640 avec M = 2^-7 doit donner -5. Et la troncature va
     vers -inf : -736 (soit -5,75) donne -6.
@@ -109,9 +103,9 @@ async def test_negatifs(dut):
     
 
 
-@cocotb.test#(skip=True)
+@cocotb.test
 async def test_saturation(dut):
-    """TODO 3 : des sommes trop grandes pour un int8, dans les deux sens.
+    """Des sommes trop grandes pour un int8, dans les deux sens.
 
     Avec M = 2^-7, acc = 64 000 donnerait 500 : la sortie doit valoir 127.
     Et une somme très négative doit donner -128.
@@ -123,9 +117,9 @@ async def test_saturation(dut):
         assert obtenu == attendu, f"acc = {acc} : q_o = {obtenu}, attendu {attendu}"
     
 
-@cocotb.test#(skip=True)
+@cocotb.test
 async def test_relu(dut):
-    """TODO 4 : ReLU avec un point zéro NON nul.
+    """ReLU avec un point zéro NON nul.
 
     Avec relu=True, rien ne peut descendre sous zp : en int8, le réel 0 vaut zp.
     Prends par exemple zp = -20 et une somme négative.

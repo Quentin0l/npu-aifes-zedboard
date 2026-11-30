@@ -1,5 +1,4 @@
 `timescale 1ns / 1ps
-// Provenance : leçon 6 du parcours « NPU sur ZedBoard » (fourni).
 
 // =============================================================================
 // npu_axi.v : l'enveloppe du NPU, version 2.0. Mêmes ports qu'en 1.0 : le block
@@ -14,9 +13,8 @@
 //   layer_engine         : le moteur, inchangé (rtl/moteur/)
 //
 // Les résultats (10 logits) se lisent par registres : M_AXIS ne sert qu'en BOUCLE.
-// Timing : le vidage d'une sortie (biais, requant.sv et son produit 64 × 32 bits,
-// écriture du tampon) tient en un cycle de 26,4 ns. FCLK_CLK0 passe donc à
-// 33,33 MHz (leçon 6).
+// Timing : FCLK_CLK0 = 100 MHz. La requantification est pipelinée (6 étages) et
+// les MAC sont dans des DSP48E1 ; WNS = +0,45 ns dans le système complet.
 // =============================================================================
 
 module npu_axi (

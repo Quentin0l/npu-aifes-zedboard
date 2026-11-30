@@ -1,6 +1,4 @@
 `timescale 1ns / 1ps
-// Provenance : leçon 6 du parcours « NPU sur ZedBoard » (spécification et ports
-// fournis ; le corps, TODO, à écrire par l'auteur du dépôt).
 
 // =============================================================================
 // npu_flux.sv : l'aiguillage du flux entrant (S_AXIS, le canal MM2S du DMA).
@@ -64,16 +62,7 @@ module npu_flux #(
 
     logic [w_addr_width_g-1:0] addr_s;   // le compteur d'adresse (F6)
 
-    // -------------------------------------------------------------------------
-    // TODO 1 : les données, recopiées en permanence (F5) : m_tdata_o, m_tkeep_o,
-    //          m_tlast_o, ws_tdata_o, w_wdata_o ; et w_waddr_o, w_addr_o = addr_s.
-    // TODO 2 : l'aiguillage, dans un processus comb_aiguillage (always_comb) :
-    //          valeurs par défaut muettes (F5), puis un case sur flux_i (F1 à F4).
-    // TODO 3 : le compteur addr_s, dans un processus seq_adresse (F6).
-    // Supprime les lignes « assign … » ci-dessous.
-    // -------------------------------------------------------------------------
-
-    // TODO 1 : les données, recopiées en permanence (F5)
+    // Les données, recopiées en permanence (F5)
     assign m_tdata_o  = s_tdata_i;
     assign m_tkeep_o  = s_tkeep_i;
     assign m_tlast_o  = s_tlast_i;
@@ -82,7 +71,7 @@ module npu_flux #(
     assign w_waddr_o  = addr_s;
     assign w_addr_o   = addr_s;
 
-    // TODO 2 : l'aiguillage
+    // L'aiguillage (F1 à F5)
     always_comb begin : comb_aiguillage
         // F5 : tout est muet par défaut ; chaque mode n'ouvre que son chemin.
         m_tvalid_o  = 1'b0;
@@ -106,7 +95,7 @@ module npu_flux #(
         endcase
     end : comb_aiguillage
 
-    // TODO 3 : le compteur d'adresse (F6)
+    // Le compteur d'adresse (F6)
     always_ff @(posedge clock_i or negedge resetb_i) begin : seq_adresse
         if (resetb_i == 1'b0)
             addr_s <= '0;

@@ -1,5 +1,5 @@
-// Mutant fourni par le parcours : une copie de rtl/moteur/pass_engine.sv avec un bug planté.
-// Ne l'ouvre pas avant d'avoir écrit tes tests : c'est à eux de le trouver.
+// Mutant : une copie de rtl/moteur/pass_engine.sv avec un bug planté. Les bancs cocotb
+// doivent le détecter (tb/verifier.py).
 `timescale 1ns / 1ps
 
 module pass_engine #(
@@ -26,7 +26,7 @@ module pass_engine #(
     output logic [nb_mac_g*acc_width_g-1:0] acc_o
 );
 
-    // Signaux internes, déjà déclarés pour toi.
+    // Signaux internes.
     logic [addr_width_g-1:0] raddr_s;    // compteur d'adresse de lecture
     logic [nb_mac_g*8-1:0]   rdata_s;    // mot lu dans le tampon, un cycle plus tard
     logic signed [7:0]       x_d_s;      // x_i retardé d'un cycle
@@ -35,18 +35,6 @@ module pass_engine #(
     logic [nb_mac_g*8-1:0]   ws_d_s;     // ws_data_i retardé d'un cycle (E6)
     logic                    stream_d_s; // stream_i retardé d'un cycle (E6)
     logic [nb_mac_g*8-1:0]   w_row_s;    // le mot de poids que reçoit la rangée
-
-    // -------------------------------------------------------------------------
-    // TODO 1a : le compteur d'adresse raddr_s, dans un processus seq_0
-    //           (reset asynchrone actif bas), selon E2, E3 et E4.
-    // TODO 1b : les trois registres de retard x_d_s, valid_d_s, clear_d_s,
-    //           dans un processus seq_1 (E5).
-    // TODO 1c : instancie weight_buffer (lecture à raddr_s, sortie sur rdata_s)
-    //           et ta mac_row (qui reçoit les signaux RETARDÉS et rdata_s),
-    //           avec une instanciation par nom.
-    //           Supprime la ligne « assign acc_o = '0; » ci-dessous.
-    // (Les TODO 2 à 4 sont les tests, dans test_pass_engine.py.)
-    // -------------------------------------------------------------------------
 
     always_ff @(posedge clock_i or negedge resetb_i) begin: seq_0
         if(resetb_i == 1'b0)

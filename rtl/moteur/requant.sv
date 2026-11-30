@@ -1,8 +1,4 @@
 `timescale 1ns / 1ps
-// Provenance : exercice 0005 du parcours (spécification fournie, TODO écrit par l'auteur du dépôt).
-// Modifié le 2026-11-13 : plus d'arrondi en Q3, pour donner au bit près les mêmes
-// int8 qu'AIfES (aimath_q7_default_linear32_bt), la référence du réseau réel.
-// Modifié le 2026-11-23 (leçon 8, 100 MHz) : pipeliné en 6 étages (P1 à P4).
 
 // =============================================================================
 // requant.sv : l'unité de requantification. Elle ramène la somme 32 bits d'un
@@ -20,7 +16,7 @@
 //       plancher = zp_i si relu_i = 1 (ReLU), et -128 sinon.
 //   Domaine d'emploi : |acc_i + bias_i| < 2^31, et shift_i ≤ 31.
 //
-// Pipeline (depuis la leçon 8) : le chemin Q1 -> Q5 d'un seul tenant faisait
+// Pipeline : le chemin Q1 -> Q5 d'un seul tenant faisait
 // 26,4 ns ; à 100 MHz, il faut moins de 10 ns entre deux registres.
 //   P1. Un registre sur les entrées acc_i et bias_i, puis un après chaque étape :
 //       v (Q1), p en deux registres (Q2), r (Q3), q_o (Q4 et Q5). q_o sort

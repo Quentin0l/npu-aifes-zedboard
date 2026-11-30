@@ -1,12 +1,10 @@
 // main.c : premier contact avec le NPU , sur la carte.
-// Provenance : leçon 4 du parcours « NPU sur ZedBoard » (squelette ; TODO 1 à 3
-// à écrire par l'auteur du dépôt).
 #include <stdio.h>
 #include "xil_io.h"     // Xil_In32, Xil_Out32, Xil_Out8 : accès volatile
 #include "xiltimer.h"   // XTime_GetTime, COUNTS_PER_SECOND : le temporisateur de l'ARM
 
 // L'IP du NPU n'a pas de pilote : son adresse n'est pas dans xparameters.h.
-// On la recopie de l'Address Editor (leçon 3).
+// On la recopie de l'Address Editor de Vivado.
 #define NPU_BASEADDR 0x40000000u
 #define NPU_VERSION  0x00u   // L    « NPU » en ASCII, puis la version
 #define NPU_SCRATCH  0x04u   // L/É  ce que l'ARM y a écrit
@@ -17,9 +15,7 @@ int main(void)
     setvbuf(stdout, NULL, _IONBF, 0);   // chaque printf part tout de suite sur l'UART
     printf("\r\n=== NPU (coquille) sur ZedBoard ===\r\n");
 
-    // TODO 1 : lis VERSION avec Xil_In32, affiche-le en hexadécimal, puis ses
-    //          trois octets de poids fort comme des caractères et l'octet de
-    //          poids faible comme un nombre. Attendu : VERSION = 0x4E505501 : NPU v1
+    // VERSION : « NPU » en ASCII, puis le numéro de version (0x4E505502 : NPU v2).
     u32 version = Xil_In32(NPU_BASEADDR + NPU_VERSION);
     printf("VERSION = 0x%08lx : %c%c%c v%lu\r\n", version,
        (char)((version >> 24) & 0xFF),     // 'N' : version[31:24]
@@ -28,9 +24,7 @@ int main(void)
        version & 0xFF);                    // 1 
     
     
-    // TODO 2 : écris 0xDEADBEEF dans SCRATCH (Xil_Out32) et relis-le. Puis écris
-    //          le seul octet 0x22 à l'adresse SCRATCH + 2 (Xil_Out8), et relis le
-    //          mot entier. Attendu : 0xDEADBEEF, puis 0xDE22BEEF.
+    // SCRATCH : un mot, puis un seul octet (WSTRB). Attendu : 0xDEADBEEF, puis 0xDE22BEEF.
 
     Xil_Out32(NPU_BASEADDR + NPU_SCRATCH, 0xDEADBEEF);
     printf("SCRATCH = 0x%08lx\r\n", Xil_In32(NPU_BASEADDR + NPU_SCRATCH));
@@ -38,10 +32,8 @@ int main(void)
     printf("SCRATCH = 0x%08lx (octet 2 seul)\r\n", Xil_In32(NPU_BASEADDR + NPU_SCRATCH));
 
     
-    // TODO 3 : la fréquence de FCLK_CLK0. Lis CYCLES, attends une seconde au
-    //          temporisateur de l'ARM (XTime_GetTime, jusqu'à COUNTS_PER_SECOND
-    //          ticks), relis CYCLES : la différence est la fréquence, en Hz.
-    //          Piège connu : COUNTS_PER_SECOND est une macro sans parenthèses.
+    // FCLK_CLK0 : CYCLES compté pendant une seconde du temporisateur de l'ARM.
+    // COUNTS_PER_SECOND est une macro sans parenthèses : on la copie d'abord.
     //          Copie-la d'abord dans une variable : const XTime cps = COUNTS_PER_SECOND;
 
     const XTime cps = COUNTS_PER_SECOND;    // ticks par seconde

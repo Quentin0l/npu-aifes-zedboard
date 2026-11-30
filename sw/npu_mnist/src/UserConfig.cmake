@@ -199,7 +199,7 @@ if(("${CMAKE_SYSTEM_PROCESSOR}" STREQUAL "microblaze") OR ("${CMAKE_SYSTEM_PROCE
 	endif()
 endif()
 
-# --- AIfES, pour la comparaison avec le NPU (leçon 7) ---
+# --- AIfES, pour la comparaison avec le NPU ---
 # AIfES (licence AGPL-3.0) reste hors du dépôt : on compile ses sources et on lit
 # ses en-têtes là où ils sont, dans l'application AIfES du 6 novembre.
 set(AIFES_APP "$ENV{HOME}/Documents/Vitis/app_component/src")

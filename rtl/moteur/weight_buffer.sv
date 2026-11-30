@@ -1,5 +1,4 @@
 `timescale 1ns / 1ps
-// Provenance : exercice 0004 du parcours (fourni : modèle de BRAM d'UG901).
 
 // =============================================================================
 // weight_buffer.sv : le tampon de poids. Une RAM double port simple (un port

@@ -1,7 +1,4 @@
 `timescale 1ns / 1ps
-// Provenance : leçon 2 (poignée de main AXI4-Lite, SCRATCH, CYCLES), puis leçon 6
-// du parcours « NPU sur ZedBoard » (carte des registres, descripteur et lecture
-// fournis ; TODO A et B, la commande et les fenêtres, à écrire par l'auteur du dépôt).
 
 // =============================================================================
 // npu_regs.sv : les registres du NPU, version 2. Un esclave AXI4-Lite (32 bits de
@@ -210,7 +207,7 @@ module npu_regs #(
     end : seq_descripteur
 
     // -------------------------------------------------------------------------
-    // TODO A : la commande, selon R6 à R8.
+    // La commande, selon R6 à R8.
     // -------------------------------------------------------------------------
     // R6 : START n'existe qu'au cycle où l'ARM écrit 1 dans CTRL, et seulement si
     // le moteur est libre. Une écriture pendant BUSY est ignorée.
@@ -236,7 +233,7 @@ module npu_regs #(
     end : seq_commande
 
     // -------------------------------------------------------------------------
-    // TODO B : les fenêtres, selon R9 et R10.
+    // Les fenêtres, selon R9 et R10.
     // -------------------------------------------------------------------------
     // R9 : chaque écriture acceptée dans BIAS_DATA écrit un biais.
     assign bias_we_o = wr_go_s & (wr_mot_s == bias_data_p);

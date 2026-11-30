@@ -1,5 +1,4 @@
-# test_reseau.py : ton vrai réseau (AIfES Q7, MNIST), de bout en bout sur le NPU v1.
-# Provenance : ajouté le 2026-11-13 par le parcours.
+# test_reseau.py : le vrai réseau (AIfES Q7, MNIST), de bout en bout sur le NPU v1.
 #
 # Le réseau : 784 -> 512 -> 256 -> 128 -> 64 -> 10, entraîné en Keras et quantifié
 # par AIfES-Converter. La couche 1 (401 408 poids) ne tient pas dans les BRAM :
@@ -55,7 +54,7 @@ async def test_reseau_reel(dut):
     P = nb_mac(dut)
     couches_q7, images, etiquettes, logits = donnees()
 
-    # Le placement, comme le fera ton compilateur : couche 1 en flux, couches 2 à 5
+    # Le placement, comme le ferait un compilateur : couche 1 en flux, couches 2 à 5
     # l'une après l'autre dans le tampon, les biais à la suite, les zones qui alternent.
     couches, w_base, bias_base = [], 0, 0
     for l, (c, d) in enumerate(zip(couches_q7, descripteurs_npu(couches_q7))):

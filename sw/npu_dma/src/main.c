@@ -1,6 +1,4 @@
-// main.c : le DMA à travers la boucle de retour de la coquille (leçon 5).
-// Provenance : leçon 5 du parcours « NPU sur ZedBoard » (squelette ; TODO 1 à 4
-// à écrire par l'auteur du dépôt).
+// main.c : le DMA à travers la boucle de retour du NPU (FLUX = BOUCLE).
 #include <stdio.h>
 #include <string.h>
 #include "xparameters.h"   // XPAR_XAXIDMA_0_BASEADDR : le DMA a un pilote, donc une macro
@@ -20,9 +18,7 @@ int main(void)
     setvbuf(stdout, NULL, _IONBF, 0);
     printf("\r\n=== DMA a travers la coquille ===\r\n");
 
-    // TODO 1 : initialise le pilote (XAxiDma_LookupConfig, XAxiDma_CfgInitialize),
-    //          vérifie qu'il n'est pas en scatter-gather (XAxiDma_HasSg), puis
-    //          coupe ses interruptions dans les deux sens (XAxiDma_IntrDisable).
+    // 1. Le pilote : mode simple (sans scatter-gather), sans interruption.
     XAxiDma_Config *cfg = XAxiDma_LookupConfig(XPAR_XAXIDMA_0_BASEADDR);
     
     if (cfg == NULL || XAxiDma_CfgInitialize(&dma, cfg) != XST_SUCCESS) {
@@ -37,8 +33,7 @@ int main(void)
     XAxiDma_IntrDisable(&dma, XAXIDMA_IRQ_ALL_MASK, XAXIDMA_DMA_TO_DEVICE);
     XAxiDma_IntrDisable(&dma, XAXIDMA_IRQ_ALL_MASK, XAXIDMA_DEVICE_TO_DMA);
 
-    // TODO 2 : remplis tx avec un motif qui varie (par exemple i * 7 + 3), mets rx
-    //          à zéro, puis vide le cache sur les deux tampons.
+    // 2. Un motif dans tx, rx à zéro, puis le cache vidé sur les deux tampons.
 
     u32 *mots = (u32 *)tx;
     for (u32 i = 0; i < NB_OCTETS / 4; i++) mots[i] = i;
@@ -46,9 +41,7 @@ int main(void)
     Xil_DCacheFlushRange((UINTPTR)tx, NB_OCTETS);
     Xil_DCacheFlushRange((UINTPTR)rx, NB_OCTETS);
     
-    // TODO 3 : lance S2MM (rx) PUIS MM2S (tx) avec XAxiDma_SimpleTransfer, et
-    //          attends que les deux canaux soient libres (XAxiDma_Busy). Encadre
-    //          le tout par deux XTime_GetTime.
+    // 3. S2MM (rx) puis MM2S (tx), chronométrés jusqu'à la fin des deux canaux.
     XTime t0, t1;
     XTime_GetTime(&t0);
     // Un transfert refusé laisserait Busy à 0 : on afficherait un débit absurde.
@@ -62,8 +55,7 @@ int main(void)
     }
     while (XAxiDma_Busy(&dma, XAXIDMA_DMA_TO_DEVICE) || XAxiDma_Busy(&dma, XAXIDMA_DEVICE_TO_DMA)) { }
     XTime_GetTime(&t1);
-    // TODO 4 : invalide le cache sur rx, compte les octets différents de tx, pis
-    //          affiche la durée en µs et le débit en Mo/s (octets par µs).
+    // 4. Cache invalidé sur rx, octets comparés, durée et débit (octets par µs = Mo/s).
 
     Xil_DCacheInvalidateRange((UINTPTR)rx, NB_OCTETS);
     u32 faux = 0;

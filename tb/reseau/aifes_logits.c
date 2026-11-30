@@ -2,7 +2,6 @@
  * aifes_logits.c : les logits de référence du réseau réel, calculés par le vrai
  * AIfES, en C. Ils écrivent aifes_logits.txt, que tb/test_reseau.py compare au NPU.
  *
- * Provenance : ajouté le 2026-11-13 par le parcours.
  *
  * Il faut les deux en-têtes générés par AIfES-Converter (aifes_q7_fnn.h et
  * aifes_q7_weights.h) et les sources d'AIfES for Arduino, hors du dépôt. Depuis

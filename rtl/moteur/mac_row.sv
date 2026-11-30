@@ -1,5 +1,4 @@
 `timescale 1ns / 1ps
-// Provenance : exercice 0003 du parcours (spécification fournie, TODO écrit par l'auteur du dépôt).
 
 // =============================================================================
 // mac_row.sv : une rangée de nb_mac_g MAC, en dataflow output-stationary.
@@ -11,7 +10,7 @@
 //   R2. L'accumulateur du MAC k sort sur le champ k de acc_o :
 //       acc_o[acc_width_g*(k+1)-1 : acc_width_g*k].
 //   R3. clock_i, resetb_i, clear_i et valid_i vont à TOUS les MAC.
-//   Chaque MAC est ton mac.sv de l'exercice 0001, réutilisé tel quel.
+//   Chaque MAC est une instance de mac.sv.
 // =============================================================================
 
 module mac_row #(
@@ -27,20 +26,9 @@ module mac_row #(
     output logic [nb_mac_g*acc_width_g-1:0] acc_o
 );
 
-    // -------------------------------------------------------------------------
-    // TODO 1 : instancie nb_mac_g fois ton module mac, dans une boucle generate
-    //          labellée g_macs, avec une instanciation par nom.
-    //          Pour découper un vecteur, utilise la tranche indexée +: :
-    //          w_i[8*k +: 8] désigne les 8 bits qui commencent au bit 8*k.
-    //          Supprime la ligne « assign acc_o = '0; » ci-dessous.
-    // -------------------------------------------------------------------------
-
-    //logic signed [7:0] w_s;
-    //logic [acc_width_g-1:0] acc_s;
     genvar i;
     generate 
         for (i=0; i<nb_mac_g; i++) begin: g_macs
-            //assign w_s = w_i[8*(i+1) -1: 8*i];
             
             mac mac_i(
                 .clock_i(clock_i),
@@ -51,7 +39,6 @@ module mac_row #(
                 .b_i  (w_i[8*i +: 8]),
                 .acc_o(acc_o[acc_width_g*i +: acc_width_g])
             );
-            //assign acc_o = {acc_o, acc_s};
         end: g_macs
     endgenerate
 

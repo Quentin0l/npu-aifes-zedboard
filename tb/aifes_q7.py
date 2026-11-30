@@ -1,6 +1,6 @@
-"""aifes_q7.py : ton réseau réel tel qu'AIfES le calcule en Q7 (int8), en Python pur.
+"""aifes_q7.py : le réseau réel tel qu'AIfES le calcule en Q7 (int8), en Python pur.
 
-Provenance : ajouté le 2026-11-13 par le parcours. Trois usages :
+Trois usages :
   - décoder la mémoire de paramètres qu'AIfES-Converter écrit dans
     aifes_q7_weights.h (lire_entete, decoder) ;
   - calculer une inférence exactement comme AIfES (inference_aifes), pour avoir

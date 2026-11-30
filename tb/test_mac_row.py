@@ -1,7 +1,6 @@
-# test_mac_row.py : banc de test cocotb de la rangée de MAC (exercice 0003).
-# Provenance : exercice 0003 du parcours : pilotes et test résolu fournis, TODO écrits par l'auteur du dépôt.
+# test_mac_row.py : banc de test cocotb de la rangée de MAC.
 #
-# Nouveauté par rapport à l'exercice 0001 : les poids de TOUS les MAC entrent
+# Par rapport au banc du MAC : les poids de TOUS les MAC entrent
 # par un seul grand vecteur (w_i), et leurs accumulateurs sortent par un autre
 # (acc_o). empaqueter() et depaqueter() font la conversion avec des listes
 # Python ; tu n'as pas à les modifier.
@@ -105,11 +104,11 @@ async def test_une_passe(dut):
 
 
 # ---------------------------------------------------------------------------
-# À toi. Enlève « skip=True », écris le corps, lance ./check.sh.
+# Tests complémentaires.
 # ---------------------------------------------------------------------------
-@cocotb.test#(skip=True)
+@cocotb.test
 async def test_poids_aleatoires(dut):
-    """TODO 2 : une passe avec des poids et des entrées tirés au hasard.
+    """Une passe avec des poids et des entrées tirés au hasard.
 
     random.randint(-128, 127) pour chaque valeur ; une ligne de n poids par MAC.
     """
@@ -122,9 +121,9 @@ async def test_poids_aleatoires(dut):
     assert y == gemv_ref(W, x), f"sorties {y}, attendu {gemv_ref(W, x)}"
     
 
-@cocotb.test#(skip=True)
+@cocotb.test
 async def test_deux_passes(dut):
-    """TODO 3 : une couche de 2 x P sorties, calculée en deux passes.
+    """Une couche de 2 x P sorties, calculée en deux passes.
 
     Passe 1 avec les P premières lignes de W, puis lecture des sorties.
     Puis effacer(), passe 2 avec les P lignes suivantes, lecture.
@@ -147,9 +146,9 @@ async def test_deux_passes(dut):
     y2 = await lire_sorties(dut)
     assert y1 + y2  == gemv_ref(W1 + W2, x), f"sorties {y2}, attendu {gemv_ref(W1 + W2, x)}"
 
-@cocotb.test#(skip=True)
+@cocotb.test
 async def test_bulles(dut):
-    """TODO 4 : des cycles sans donnée au milieu d'une passe.
+    """Des cycles sans donnée au milieu d'une passe.
 
     Envoie la première moitié des colonnes, puis 3 cycles avec valid_i = 0 et
     n'importe quoi sur x_i et w_i (127 partout, par exemple), puis le reste.

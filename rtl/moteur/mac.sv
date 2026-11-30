@@ -1,7 +1,4 @@
 `timescale 1ns / 1ps
-// Provenance : exercice 0001 du parcours (spécification fournie, TODO écrits par l'auteur du dépôt).
-// Modifié le 2026-11-23 (leçon 8, 100 MHz) : reset synchrone et use_dsp, pour que
-// le produit et l'accumulateur tiennent dans un DSP48E1 (S1 et S5).
 
 // =============================================================================
 // mac.sv : multiplieur-accumulateur (MAC) int8 x int8, première brique du NPU.
@@ -35,13 +32,6 @@ module mac #(
     // Registre accumulateur : la somme partielle reste ici, dans le MAC,
     // au lieu de repartir en mémoire à chaque produit.
     logic signed [acc_width_g-1:0] acc_s;
-
-    // -------------------------------------------------------------------------
-    // TODO 1 : décris le registre accumulateur dans un processus seq_0
-    //          (always_ff), en appliquant S1, S2, S3, S4 dans cet ordre.
-    //          Supprime la ligne « assign acc_s = '0; » ci-dessous : tant
-    //          qu'elle est là, l'accumulateur reste bloqué à 0.
-    // -------------------------------------------------------------------------
 
     always_ff @(posedge clock_i) begin : seq_0
         if (resetb_i == 1'b0)

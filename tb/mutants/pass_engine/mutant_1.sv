@@ -1,9 +1,7 @@
-// Mutant fourni par le parcours : une copie de rtl/moteur/pass_engine.sv avec un bug planté.
-// Ne l'ouvre pas avant d'avoir écrit tes tests : c'est à eux de le trouver.
+// Mutant : une copie de rtl/moteur/pass_engine.sv avec un bug planté. Les bancs cocotb
+// doivent le détecter (tb/verifier.py).
 `timescale 1ns / 1ps
 
-// Mutant : une copie de pass_engine.sv avec UN bug volontaire.
-// Ne le lis pas avant d'avoir écrit tes tests.
 
 module pass_engine #(
     parameter nb_mac_g     = 8,

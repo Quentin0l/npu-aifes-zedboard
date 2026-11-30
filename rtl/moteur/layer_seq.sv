@@ -1,8 +1,4 @@
 `timescale 1ns / 1ps
-// Provenance : exercice 0006 du parcours (spécification, seq_0 et comb_1 fournis ; transitions et compteurs écrits par l'auteur du dépôt).
-// Modifié le 2026-11-13 : S3 en mode flux, pour les poids de la couche 1 du réseau réel.
-// Modifié le 2026-11-23 (leçon 8, 100 MHz) : requant pipeliné, d'où S5 (écriture
-// retardée), S6 (FLUSH) et la durée.
 
 // =============================================================================
 // layer_seq.sv : le séquenceur. Il exécute UNE couche dense entière, seul :
@@ -27,7 +23,7 @@
 //                n'avance que dans ce cas : valid_o = 1, ws_pop_o = 1, j <- j + 1.
 //                Sinon, c'est une bulle : valid_o = 0, et rien ne bouge.
 //   S4. WAIT   : 1 cycle, aucun compteur ne bouge. Le moteur de passe retarde
-//                tout d'un cycle (E5 de l'exercice 0004) : c'est pendant ce
+//                tout d'un cycle (E5 de pass_engine.sv) : c'est pendant ce
 //                cycle que le dernier produit entre dans les accumulateurs.
 //                -> DRAIN.
 //   S5. DRAIN  : une sortie par cycle. sel_o = k, bias_raddr_o = bias_base_i + o.
@@ -71,7 +67,7 @@ module layer_seq #(
     // Le flux de poids (mode flux)
     input  logic                         ws_valid_i,   // un mot du flux est prêt
     output logic                         ws_pop_o,     // ce mot est pris à ce front
-    // Commandes du moteur de passe (exercice 0004)
+    // Commandes du moteur de passe
     output logic                         clear_o,
     output logic [w_addr_width_g-1:0]    base_o,
     output logic                         valid_o,
@@ -114,14 +110,7 @@ module layer_seq #(
     end : seq_0
 
     // -------------------------------------------------------------------------
-    // TODO 1a : les transitions, dans un processus comb_0 (always_comb) : un
-    //           case sur current_state_s, avec un default, selon S1 à S6.
-    //           Ce sont les conditions de sortie des boucles.
-    // TODO 1b : les compteurs j_s, k_s, o_s et wbase_s, dans un processus seq_1
-    //           (always_ff, reset asynchrone actif bas qui les met tous à 0) :
-    //           un case sur current_state_s dit, pour chaque état, quels
-    //           compteurs changent et comment, selon S1 à S6.
-    //           Supprime les cinq lignes « assign … » ci-dessous.
+    // Transitions (comb_0) et compteurs (seq_1), selon S1 à S7.
     // -------------------------------------------------------------------------
 
     always_comb begin :comb_0

@@ -1,11 +1,10 @@
 `timescale 1ns / 1ps
-// Provenance : exercice 0006 du parcours (fourni).
 
 // =============================================================================
 // lut_ram.sv : une petite RAM à lecture ASYNCHRONE. La donnée sort dans le même
 // cycle que l'adresse, sans attendre de front. Vivado la construit en RAM
-// distribuée, dans les LUT (UG901, tableau 4-1). Fournie : c'est un exemple
-// résolu, lis-la. Comparer avec weight_buffer.sv (exercice 0004), lu en synchrone.
+// distribuée, dans les LUT (UG901, tableau 4-1). À comparer avec
+// weight_buffer.sv, lu en synchrone.
 //
 //   - Écriture synchrone : au front montant, si we_i = 1, ram_s[waddr_i] <= wdata_i.
 //   - Lecture asynchrone : rdata_o = ram_s[raddr_i], dans le même cycle.

@@ -1,5 +1,4 @@
 `timescale 1ns / 1ps
-// Provenance : leçon 6 du parcours « NPU sur ZedBoard » (fourni).
 
 // =============================================================================
 // tb_npu_v2.sv : banc xsim de l'IP npu_axi 2.0, à travers ses vraies interfaces.
@@ -166,7 +165,7 @@ module tb_npu_v2;
         do lire(STATUS, v); while (v[1] !== 1'b1);   // DONE
         verifier({nom, " : STATUS apres la couche (DONE, pas BUSY)"}, v, 32'h2);
         t = (m_c + P - 1) / P;
-        attendu = t * (n_c + 2) + m_c + 1 + 6;   // + 6 : les étages de requant (leçon 8)
+        attendu = t * (n_c + 2) + m_c + 1 + 6;   // + 6 : les étages de requant
         lire(DUREE, v);
         if (en_flux ? (v < attendu) : (v != attendu)) begin
             $display("ECHEC  %s : DUREE = %0d, attendu %0d%s", nom, v, attendu, en_flux ? " au moins" : "");

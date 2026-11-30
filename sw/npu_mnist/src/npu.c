@@ -1,5 +1,4 @@
 /* npu.c : le pilote du NPU v2 (bare-metal, Cortex-A9).
- * Provenance : leçon 7 du parcours « NPU sur ZedBoard » (fourni, avec deux TODO).
  * La référence est le contrat : docs/interface.md (§3.3 et §7).
  */
 #include <stddef.h>
@@ -40,10 +39,9 @@ static void dma_attendre(void)
     while (XAxiDma_Busy(&dma, XAXIDMA_DMA_TO_DEVICE)) { }
 }
 
-/* TODO A : charger nb_mots mots dans le tampon de poids, à partir de l'adresse 0.
- * Suis le « Démarrage » du §7 : FLUX = TAMPON, W_ADDR = 0, DMA, attente, puis
- * vérifie que W_ADDR vaut nb_mots. Rends 0 si c'est le cas, 1 si le DMA ne part
- * pas, 2 si des mots manquent. */
+/* Charge nb_mots mots dans le tampon de poids, à partir de l'adresse 0 (« Démarrage »
+ * du §7). Rend 0 si W_ADDR vaut nb_mots à la fin, 1 si le DMA ne part pas, 2 si des
+ * mots manquent. */
 int npu_charger_tampon(const uint64_t *mots, uint32_t nb_mots)
 {
     ecrire(NPU_FLUX, NPU_FLUX_TAMPON);
@@ -71,14 +69,10 @@ void npu_lire_activations(uint32_t base, int8_t *y, uint32_t n)
     for (uint32_t i = 0; i < n; i++) y[i] = (int8_t)lire(NPU_ACT_DATA);
 }
 
-/* TODO B : exécuter la couche décrite par c (§3.3 et « couche 1, en flux » du §7).
- *   1. attendre que le NPU ne soit plus BUSY ;
- *   2. écrire les 10 registres de la couche, de N à OPTIONS ;
- *   3. si la couche est en flux (bit W_STREAM d'OPTIONS) : FLUX = FILE, puis lancer
- *      le DMA de ses c->mots mots (rendre 0 si flux vaut NULL ou si le DMA ne part pas) ;
- *   4. START, puis attendre DONE ;
- *   5. si la couche est en flux, attendre aussi la fin du DMA ;
- *   6. rendre DUREE. */
+/* Exécute la couche décrite par c (§3.3 et « couche 1, en flux » du §7) : attendre
+ * que BUSY retombe, écrire les 10 registres de N à OPTIONS, lancer le DMA si la
+ * couche est en flux (FLUX = FILE), START, attendre DONE (et la fin du DMA).
+ * Rend DUREE, ou 0 si le DMA ne part pas. */
 uint32_t npu_couche(const npu_couche_t *c, const uint64_t *flux)
 {
     while (lire(NPU_STATUS) & NPU_STATUS_BUSY) { }

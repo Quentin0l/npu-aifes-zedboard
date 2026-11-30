@@ -1,6 +1,4 @@
 `timescale 1ns / 1ps
-// Provenance : ajouté le 2026-11-13 par le parcours, pour les poids de la couche 1
-// du réseau réel, qui ne tiennent pas dans les BRAM et arrivent en flux.
 
 // =============================================================================
 // weight_fifo.sv : une petite file (FIFO) pour les poids qui arrivent en flux,

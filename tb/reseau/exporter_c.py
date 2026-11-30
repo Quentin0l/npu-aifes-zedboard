@@ -1,6 +1,5 @@
 """exporter_c.py : le réseau réel, rangé pour le NPU, en en-tête C pour le Cortex-A9.
 
-Provenance : leçon 7 du parcours « NPU sur ZedBoard » (fourni).
 
 Usage : python3 tb/reseau/exporter_c.py [SORTIE]
         (par défaut : sw/npu_mnist/src/npu_reseau.h)

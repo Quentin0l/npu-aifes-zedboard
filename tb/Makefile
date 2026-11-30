@@ -1,4 +1,4 @@
-# Makefile cocotb générique du dépôt (fourni par le parcours).
+# Makefile cocotb générique du dépôt.
 # D'habitude, ne l'appelle pas directement : passe par ./check.sh, qui choisit
 # la suite, résume les résultats et teste les mutants.
 #

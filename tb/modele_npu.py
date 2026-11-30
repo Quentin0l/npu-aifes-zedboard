@@ -1,11 +1,9 @@
 """modele_npu.py : le modèle de référence du moteur (NPU v1), en Python, exact au bit près.
 
-Fourni par le parcours.
 
-Partagé par les bancs cocotb à partir de l'exercice 0006. Tu connais déjà presque
-tout : l'empaquetage des tuiles vient de l'exercice 0004, la requantification de
-l'exercice 0005. Nouveau : couche_en_mots (toutes les tuiles d'une couche) et
-couche_ref (une couche entière, int8 -> int8).
+Partagé par les bancs cocotb : l'empaquetage des tuiles, la requantification,
+couche_en_mots (toutes les tuiles d'une couche) et couche_ref (une couche entière,
+int8 -> int8).
 """
 
 import math
@@ -13,7 +11,7 @@ import random
 
 
 # ---------------------------------------------------------------------------
-# Le rangement des poids (exercice 0004).
+# Le rangement des poids.
 # ---------------------------------------------------------------------------
 def empaqueter(octets):
     """Liste d'octets signés -> un entier, l'octet k aux bits 8k+7 .. 8k."""
@@ -28,7 +26,7 @@ def couche_en_mots(W, P):
 
     W a m lignes (une par sortie, donc une par MAC) et n colonnes (une par entrée).
     La tuile t regroupe les lignes t·P à t·P + P - 1 : les P sorties d'une passe.
-    Chaque tuile donne n mots, un par colonne, comme à l'exercice 0004. Dans la
+    Chaque tuile donne n mots, un par colonne. Dans la
     dernière tuile, les lignes qui manquent sont des zéros.
     """
     m, n = len(W), len(W[0])
@@ -41,7 +39,7 @@ def couche_en_mots(W, P):
 
 
 # ---------------------------------------------------------------------------
-# La requantification (exercice 0005).
+# La requantification.
 # ---------------------------------------------------------------------------
 def multiplicateur(M):
     """M réel dans ]0, 1[ -> (m0, n) entiers, avec M ≈ m0 · 2^-(31+n)."""
@@ -94,7 +92,7 @@ def echelle_type(n):
 
 
 # ---------------------------------------------------------------------------
-# Une couche et sa place dans les mémoires du NPU (exercices 0006 et suivants).
+# Une couche et sa place dans les mémoires du NPU.
 # ---------------------------------------------------------------------------
 from dataclasses import dataclass  # noqa: E402
 
@@ -103,7 +101,7 @@ from dataclasses import dataclass  # noqa: E402
 class Couche:
     """Une couche dense, ses constantes, et sa place dans les mémoires du NPU."""
     W: list          # m lignes de n poids int8
-    b: list          # m biais corrigés int32 (le b' de la leçon 5)
+    b: list          # m biais corrigés int32 (b' = b − z_entrée · ΣW)
     M: float         # le multiplicateur RÉEL ; le pilote en tire les entiers m0 et n
     zp: int          # point zéro de la sortie
     relu: bool
@@ -126,5 +124,5 @@ class Couche:
 
 
 def duree(c, P):
-    """Durée d'une couche avec le séquenceur de l'exercice 0006 : T·(n + 2) + m cycles."""
+    """Durée d'une couche (séquenceur sans pipeline) : T·(n + 2) + m cycles."""
     return math.ceil(c.m / P) * (c.n + 2) + c.m

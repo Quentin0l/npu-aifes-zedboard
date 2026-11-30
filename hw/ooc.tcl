@@ -1,7 +1,6 @@
 # ooc.tcl : implémente l'IP npu_axi seule (hors contexte), sans le block design,
 # et dit si elle tient une période d'horloge donnée. Quelques minutes au lieu des
 # dix du système complet : c'est l'outil pour itérer sur le timing.
-# Provenance : leçon 8 du parcours « NPU sur ZedBoard » (fourni).
 #
 # Depuis la racine du dépôt :
 #   vivado -mode batch -nojournal -nolog -source hw/ooc.tcl -tclargs 10.0
