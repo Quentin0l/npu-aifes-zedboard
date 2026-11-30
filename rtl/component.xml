@@ -324,7 +324,7 @@
         <spirit:parameters>
           <spirit:parameter>
             <spirit:name>viewChecksum</spirit:name>
-            <spirit:value>6d334d7f</spirit:value>
+            <spirit:value>fa79b829</spirit:value>
           </spirit:parameter>
         </spirit:parameters>
       </spirit:view>
@@ -340,7 +340,7 @@
         <spirit:parameters>
           <spirit:parameter>
             <spirit:name>viewChecksum</spirit:name>
-            <spirit:value>6d334d7f</spirit:value>
+            <spirit:value>fa79b829</spirit:value>
           </spirit:parameter>
         </spirit:parameters>
       </spirit:view>
@@ -963,13 +963,13 @@
       <xilinx:displayName>NPU</xilinx:displayName>
       <xilinx:definitionSource>package_project</xilinx:definitionSource>
       <xilinx:coreRevision>1</xilinx:coreRevision>
-      <xilinx:coreCreationDateTime>2026-11-19T10:01:39Z</xilinx:coreCreationDateTime>
+      <xilinx:coreCreationDateTime>2026-11-30T15:57:24Z</xilinx:coreCreationDateTime>
     </xilinx:coreExtensions>
     <xilinx:packagingInfo>
       <xilinx:xilinxVersion>2026.1</xilinx:xilinxVersion>
       <xilinx:checksum xilinx:scope="busInterfaces" xilinx:value="7432a66b"/>
       <xilinx:checksum xilinx:scope="memoryMaps" xilinx:value="c930e363"/>
-      <xilinx:checksum xilinx:scope="fileGroups" xilinx:value="93c81988"/>
+      <xilinx:checksum xilinx:scope="fileGroups" xilinx:value="ef724bd8"/>
       <xilinx:checksum xilinx:scope="ports" xilinx:value="47ea18a9"/>
       <xilinx:checksum xilinx:scope="parameters" xilinx:value="39084be7"/>
     </xilinx:packagingInfo>

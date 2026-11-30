@@ -29,7 +29,7 @@ int aiprint_uint(const char *format, unsigned int v) { return printf(format, v);
 #include "xiltimer.h"
 
 #define DETAILS 3          /* images dont on affiche les logits */
-#define NPU_PERIODE_NS 30  /* FCLK_CLK0 = 33,333 MHz */
+#define NPU_PERIODE_NS 10  /* FCLK_CLK0 = 100 MHz */
 
 /* AIfES, comme aifes_q7_fnn_inference() ; on garde les int8 de la couche dense 5,
  * avant le softmax (comme tb/reseau/aifes_logits.c, qui a produit aifes_logits.txt). */

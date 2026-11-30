@@ -45,5 +45,6 @@ sw/npu_mnist/src/npu_reseau.h
 
 vivado*.jou
 vivado*.log
+clockInfo.txt
 # Constructions jetables hors des workspaces (build_sw.py)
 build/

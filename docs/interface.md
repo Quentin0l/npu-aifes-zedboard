@@ -1,6 +1,6 @@
 # Contrat d'interface du NPU
 
-> **Statut : v1.0, 23 novembre 2026.** Décrit l'IP `npu_axi` 2.0 telle qu'elle tourne sur la ZedBoard, où elle calcule le réseau MNIST complet au bit près (§7). Figé : tout changement donne une nouvelle version et une ligne dans l'historique, en bas.
+> **Statut : v1.1, 30 novembre 2026.** Décrit l'IP `npu_axi` 2.0 telle qu'elle tourne sur la ZedBoard, à 100 MHz, où elle calcule le réseau MNIST complet au bit près (§7). Figé : tout changement donne une nouvelle version et une ligne dans l'historique, en bas.
 >
 > Provenance : rédigé par le parcours d'apprentissage (agent), à la demande de l'auteur du dépôt, d'après le RTL (`rtl/axi/`, `rtl/moteur/`), le block design (`hw/bd/system.tcl`) et les mesures sur la carte.
 
@@ -18,7 +18,7 @@ flowchart LR
         arm["Cortex-A9"]
         ddr["Contrôleur DDR"]
     end
-    subgraph PL["PL : logique programmable, FCLK_CLK0 = 33,33 MHz"]
+    subgraph PL["PL : logique programmable, FCLK_CLK0 = 100 MHz"]
         smc["AXI SmartConnect<br/>axi_smc"]
         ichp["AXI Interconnect<br/>axi_mem_intercon"]
         dma["AXI DMA<br/>axi_dma_0"]
@@ -39,7 +39,7 @@ flowchart LR
 
 Une flèche pleine va du **maître** vers l'**esclave**, jamais dans le sens des données. Une flèche pointillée est un fil d'interruption, sans maître ni esclave : elle suit le signal.
 
-Toute la PL tourne sur **FCLK_CLK0 = 33,333 MHz**, fourni par le PS (PLL des entrées-sorties à 1000 MHz, divisée par 30 ; mesuré sur la carte : 33 333 336 Hz). Le reset de la PL vient du Processor System Reset `rst_ps7_0_100M` (sortie `peripheral_aresetn`, actif bas), lui-même piloté par `FCLK_RESET0_N`. Le nom en « 100M » est un reste de la première version, à 100 MHz.
+Toute la PL tourne sur **FCLK_CLK0 = 100 MHz**, fourni par le PS (PLL des entrées-sorties à 1000 MHz, divisée par 10 ; mesuré sur la carte : 100 000 003 Hz). Le reset de la PL vient du Processor System Reset `rst_ps7_0_100M` (sortie `peripheral_aresetn`, actif bas), lui-même piloté par `FCLK_RESET0_N`.
 
 Le NPU a trois interfaces : un esclave AXI4-Lite (`s_axi`, ses registres), un esclave AXI4-Stream (`s_axis`, le flux entrant) et un maître AXI4-Stream (`m_axis`, utilisé seulement en mode BOUCLE). Il n'est jamais maître de la mémoire : c'est le DMA qui l'est pour lui. Le NPU ne lève pas d'interruption : l'ARM scrute STATUS.
 
@@ -84,7 +84,7 @@ Les champs trop courts sont tronqués à l'écriture, et lus avec des zéros dev
 
 - **R6.** Une écriture dans CTRL avec le bit 0 à 1 lance la couche décrite par N à OPTIONS, sauf si BUSY vaut 1 : elle est alors ignorée.
 - **R7.** DONE passe à 1 à la fin de la couche, et revient à 0 au START suivant. BUSY vaut 1 du lancement à la fin de la couche.
-- **R8.** DUREE est remise à 0 au START, puis compte les cycles où BUSY vaut 1 : T·(n + 2) + m + 1 sans bulle, avec T = ⌈m / 8⌉, plus un cycle par bulle en mode flux (§3).
+- **R8.** DUREE est remise à 0 au START, puis compte les cycles où BUSY vaut 1 : T·(n + 2) + m + 7 sans bulle, avec T = ⌈m / 8⌉, plus un cycle par bulle en mode flux (§3). Les + 7 : les 6 cycles où la dernière sortie traverse la requantification pipelinée (état FLUSH), et le cycle de DONE. DONE garantit que toutes les sorties de la couche sont écrites.
 - Le descripteur (N à OPTIONS) doit rester stable du START à DONE. Le NPU ne le vérifie pas : c'est au runtime d'y veiller.
 
 **Fenêtres.**
@@ -159,7 +159,7 @@ Les couches s'exécutent strictement l'une après l'autre. Seul recouvrement : e
 - **P = 8 MAC.** Un mot de poids fait donc 8 octets.
 - **Les adresses comptent des mots** dans le tampon de poids (W_ADDR, W_BASE), des octets dans le tampon d'activations (ACT_ADDR, IN_BASE, OUT_BASE) et des biais dans le tampon de biais (BIAS_ADDR, BIAS_BASE).
 - **Les sommes partielles ne quittent jamais les accumulateurs.** Une passe calcule 8 sorties complètes, sur toutes les entrées, puis les vide. Le compilateur ne peut donc émettre que des nids de boucles où la réduction sur les entrées est la plus interne.
-- **Le NPU sort des int8 requantifiés, ReLU comprise.** C'est lui qui requantifie (`rtl/moteur/requant.sv`), sur 64 bits signés :
+- **Le NPU sort des int8 requantifiés, ReLU comprise.** C'est lui qui requantifie (`rtl/moteur/requant.sv`), en arithmétique signée exacte, dans un pipeline de 6 étages (une sortie par cycle, 6 cycles de latence) :
   - Q1. v = acc + b′, où b′ est le biais corrigé.
   - Q2. p = v × M0.
   - Q3. r = p >>> (31 + SHIFT), décalage arithmétique **sans arrondi**, comme AIfES.
@@ -171,11 +171,11 @@ Les couches s'exécutent strictement l'une après l'autre. Seul recouvrement : e
 
 | Lien | Protocole | Largeur | Fréquence | Débit théorique |
 |---|---|---|---|---|
-| ARM → NPU, contrôle | AXI3 (M_AXI_GP0) → SmartConnect → AXI4-Lite | 32 bits | 33,33 MHz | une transaction par mot |
-| DDR → NPU, données | S_AXI_HP0 (AXI3) → AXI Interconnect → AXI DMA (MM2S) → AXI4-Stream | 64 bits | 33,33 MHz | 266,7 Mo/s |
-| NPU → DDR, résultats | AXI4-Stream → AXI DMA (S2MM) → S_AXI_HP0 | 64 bits | 33,33 MHz | 266,7 Mo/s (mode BOUCLE seulement) |
+| ARM → NPU, contrôle | AXI3 (M_AXI_GP0) → SmartConnect → AXI4-Lite | 32 bits | 100 MHz | une transaction par mot |
+| DDR → NPU, données | S_AXI_HP0 (AXI3) → AXI Interconnect → AXI DMA (MM2S) → AXI4-Stream | 64 bits | 100 MHz | 800 Mo/s |
+| NPU → DDR, résultats | AXI4-Stream → AXI DMA (S2MM) → S_AXI_HP0 | 64 bits | 100 MHz | 800 Mo/s (mode BOUCLE seulement) |
 
-Mesures sur la carte : 401 408 octets en boucle (MM2S et S2MM en même temps) en 1 516 µs, soit 264 Mo/s (99 % du théorique) ; 793 Mo/s avec la v1 à 100 MHz. Le DMA est réglé en mode simple (sans scatter-gather), avec des rafales de 16 et un registre de longueur de 26 bits (67 108 863 octets au plus par transfert).
+Mesures sur la carte : 401 408 octets en boucle (MM2S et S2MM en même temps) en 506 µs, soit 793 Mo/s (99 % du théorique) ; 264 Mo/s quand la PL tournait à 33,33 MHz. Le DMA est réglé en mode simple (sans scatter-gather), avec des rafales de 16 et un registre de longueur de 26 bits (67 108 863 octets au plus par transfert).
 
 ## 6. Rangement en mémoire (DDR)
 
@@ -232,19 +232,20 @@ attendre STATUS = 0x2 et fin du DMA       # DONE
 lire     0x4000_002C  × 10                # les 10 logits int8, étendus sur 32 bits
 ```
 
-Durée attendue sans bulle, de START à DONE compris (R8) : couche 1 = 64 × 786 + 512 + 1 = 50 817 cycles ; couche 2 = 32 × 514 + 256 + 1 = 16 705 ; couche 3 = 4 257 ; couche 4 = 1 105 ; couche 5 = 143. Soit 73 027 cycles par image, 2,19 ms à 33,33 MHz, hors écritures de registres.
+Durée attendue sans bulle, de START à DONE compris (R8) : couche 1 = 64 × 786 + 512 + 7 = 50 823 cycles ; couche 2 = 32 × 514 + 256 + 7 = 16 711 ; couche 3 = 4 263 ; couche 4 = 1 111 ; couche 5 = 149. Soit 73 057 cycles par image, 0,73 ms à 100 MHz, hors écritures de registres.
 
-**Mesuré sur la carte le 19 novembre 2026** (`sw/npu_mnist`, pilote `npu.c`, `-O2`, moyenne sur les 256 images de test d'AIfES) :
+**Mesuré sur la carte** (`sw/npu_mnist`, pilote `npu.c`, `-O2`, moyenne sur les 256 images de test d'AIfES) :
 
-| | Par image | |
+| | v1.0 (19 nov., 33,33 MHz) | v1.1 (30 nov., 100 MHz) |
 |---|---|---|
-| Logits identiques à AIfES au bit près | 256 / 256 | |
-| Bonnes réponses | 252 / 256 | les mêmes pour AIfES et le NPU |
-| AIfES sur le Cortex-A9 (667 MHz) | 5 065 µs | référence |
-| NPU vu de l'ARM | 3 271 µs | × 1,5 |
-| Calcul du NPU (somme des DUREE) | 73 041 cycles, 2 191 µs | × 2,3 ; 14 bulles en couche 1 |
+| Logits identiques à AIfES au bit près | 256 / 256 | 256 / 256 |
+| Bonnes réponses (AIfES et NPU) | 252 / 256 | 252 / 256 |
+| AIfES sur le Cortex-A9 (667 MHz) | 5 065 µs | 5 058 µs |
+| NPU vu de l'ARM | 3 271 µs (× 1,5) | 1 549 µs (× 3,3) |
+| Calcul du NPU (somme des DUREE) | 73 041 cycles, 2 191 µs (× 2,3) | 73 075 cycles, 731 µs (× 6,9) |
+| Bulles en couche 1 | 14 | 18 |
 
-L'écart de 1 080 µs entre le NPU vu de l'ARM et son calcul se partage entre les quelque 870 accès AXI4-Lite par image (784 écritures d'ACT_DATA, les descripteurs, 10 lectures de logits), le vidage du cache sur les poids de la couche 1 et la quantification des pixels.
+L'écart entre le NPU vu de l'ARM et son calcul vient des quelque 870 accès AXI4-Lite par image (784 écritures d'ACT_DATA, les descripteurs, 10 lectures de logits), du vidage du cache sur les poids de la couche 1 et de la quantification des pixels. Il passe de 1 080 µs à 818 µs quand la PL passe de 33,33 à 100 MHz : environ 390 µs suivent l'horloge de la PL (côté PL des accès), et environ 690 µs n'en dépendent pas (l'ARM seul). À 100 MHz, nourrir le NPU prend plus de temps que son calcul.
 
 ## 8. Hors contrat (v1)
 
@@ -252,7 +253,7 @@ L'écart de 1 080 µs entre le NPU vu de l'ARM et son calcul se partage entre le
 - **Pas d'interruption du NPU** : le runtime scrute STATUS. Les interruptions du DMA sont câblées vers `IRQ_F2P`, mais pas utilisées.
 - **Pas de résultats par `m_axis`** : les logits se lisent par ACT_DATA. `m_axis` ne sert qu'au mode BOUCLE.
 - **Pas de détection d'erreur** sur le descripteur.
-- **P = 8**, fixé à la synthèse ; FCLK_CLK0 = 33,33 MHz. Le chemin critique (vidage d'une sortie : biais, `requant.sv` et son produit 64 × 32 bits, écriture du tampon) fait environ 29 ns dans le système complet. Viser 100 MHz demanderait de remplacer le produit par un décalage et de couper le vidage par un registre.
+- **P = 8**, fixé à la synthèse ; FCLK_CLK0 = 100 MHz. Système complet : WNS = +0,45 ns, WHS = +0,02 ns ; le chemin critique va du registre BIAS_ADDR à l'adresse d'écriture de la LUT-RAM des biais, suivi de la sortie de la BRAM de poids vers le DSP d'un MAC (+0,53 ns). Les MAC et le produit de `requant.sv` sont dans 12 DSP48E1.
 - **Pas de recouvrement** entre chargements et calcul, sauf la couche en flux.
 - **Pas de scatter-gather** dans le DMA.
 
@@ -263,3 +264,4 @@ L'écart de 1 080 µs entre le NPU vu de l'ARM et son calcul se partage entre le
 | 0 | 2026-10-04 | Squelette du document |
 | 0.9 | 2026-11-19 | L'IP `npu_axi` 2.0 sur la carte : système, registres, modes du flux, tampons, bus, rangement en mémoire, exemple du réseau MNIST. Rédigé par le parcours à la demande de l'auteur. |
 | 1.0 | 2026-11-23 | Le réseau MNIST complet sur la carte : 256 images sur 256 aux logits identiques à AIfES, temps mesurés (§7). Contrat figé. |
+| 1.1 | 2026-11-30 | La PL à 100 MHz : requantification pipelinée en 6 étages, état FLUSH, MAC dans les DSP. R8 : DUREE = T·(n + 2) + m + 7 (au lieu de + 1). Bus et durées à 100 MHz (§1, §5, §7), mesures de la carte (§7), timing (§8). Registres et VERSION inchangés. |
