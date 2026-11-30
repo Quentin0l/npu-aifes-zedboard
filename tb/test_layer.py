@@ -50,9 +50,12 @@ class Couche:
         return couche_ref(self.W, self.b, x, self.M, self.zp, self.relu)
 
 
+LATENCE = 6   # étages de requant.sv : la durée du FLUSH (leçon 8)
+
+
 def duree(c, P):
-    """Durée de la spécification : T·(n + 2) + m cycles, de CLEAR à DONE (exclu)."""
-    return math.ceil(c.m / P) * (c.n + 2) + c.m
+    """Durée de la spécification : T·(n + 2) + m + LATENCE cycles, de CLEAR à DONE (exclu)."""
+    return math.ceil(c.m / P) * (c.n + 2) + c.m + LATENCE
 
 
 # ---------------------------------------------------------------------------

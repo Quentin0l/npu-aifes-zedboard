@@ -3,6 +3,8 @@
 // Modifié le 2026-11-13 pour le réseau réel 784 -> 512 -> 256 -> 128 -> 64 -> 10 :
 // tampon d'activations de 2 x 1 024 octets, 1 024 biais, et des poids en flux
 // (file weight_fifo) pour la couche 1, qui ne tient pas dans les BRAM.
+// Modifié le 2026-11-23 (leçon 8, 100 MHz) : requant pipeliné (horloge, latence_g = 6
+// du séquenceur), et un second port de lecture des activations pour l'ARM.
 
 // =============================================================================
 // layer_engine.sv : une couche dense complète, d'int8 à int8, sans le banc.
@@ -117,7 +119,8 @@ module layer_engine #(
         .dim_width_g      (dim_width_g),
         .w_addr_width_g   (w_addr_width_g),
         .act_addr_width_g (act_addr_width_g),
-        .bias_addr_width_g(bias_addr_width_g)
+        .bias_addr_width_g(bias_addr_width_g),
+        .latence_g        (6)
     ) u_seq (
         .clock_i     (clock_i),
         .resetb_i    (resetb_i),
@@ -201,6 +204,7 @@ module layer_engine #(
     );
 
     requant u_requant (
+        .clock_i(clock_i),
         .acc_i  (acc_sel_s),
         .bias_i (bias_s),
         .m0_i   (m0_i),
@@ -231,7 +235,19 @@ module layer_engine #(
         .rdata_o(x_s)
     );
 
-    assign act_rdata_o = x_s;
+    // Un second port de lecture, pour le banc (l'ARM) seulement : son chemin ne
+    // traverse plus le mux d'adresse du séquenceur. Vivado duplique la LUT-RAM.
+    lut_ram #(
+        .width_g(8),
+        .depth_g(act_depth_g)
+    ) u_act_lecture (
+        .clock_i(clock_i),
+        .we_i   (act_we_s),
+        .waddr_i(act_waddr_s),
+        .wdata_i(act_wdata_s),
+        .raddr_i(act_raddr_i),
+        .rdata_o(act_rdata_o)
+    );
     assign busy_o      = busy_s;
 
 endmodule : layer_engine
