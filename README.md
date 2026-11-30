@@ -119,7 +119,7 @@ stty -F /dev/ttyACM0 115200 raw -echo && cat /dev/ttyACM0
 Ce projet a été mené en suivant un parcours d'apprentissage guidé par une IA (Claude, d'Anthropic).
 
 - **J'ai écrit** les briques du moteur (MAC, rangée de MAC, moteur de passe, requantification, transitions et compteurs du séquenceur) à partir de spécifications, une partie de leurs bancs cocotb, et l'aiguillage du flux. J'ai fait l'intégration Vivado et Vitis (empaquetage de l'IP, block design, plateforme, applications), d'abord dans les interfaces graphiques. J'ai entraîné et quantifié le réseau avec AIfES, et fait tous les essais et toutes les mesures sur la carte.
-- **L'IA a fourni** les spécifications et les squelettes des exercices, l'enveloppe AXI et le câblage du moteur, le pilote et le programme de comparaison avec AIfES, les modèles de référence Python, le vérificateur et les mutants, les scripts de reconstruction, et le contrat d'interface. Elle a aussi écrit, à ma demande, certaines parties : les registres de commande, la version pipelinée pour 100 MHz. Je les ai intégrées, testées en simulation et validées sur la carte.
+- **L'IA a fourni** les spécifications et les squelettes des exercices, l'enveloppe AXI et le câblage du moteur, le pilote et le programme de comparaison avec AIfES, les modèles de référence Python, le vérificateur et les mutants, les scripts de reconstruction et le contrat d'interface. Elle a aussi écrit, à ma demande, la logique de commande des registres et les modifications du passage à 100 MHz. J'ai intégré l'ensemble, je l'ai testé en simulation et validé sur la carte.
 
 ## Données et licences
 
